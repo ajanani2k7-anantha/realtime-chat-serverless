@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Serverless Chat</h2>
+<input id="msg" type="text">
+<button onclick="sendMessage()">Send</button>
+<div id="chat"></div>
+<script>
+const socket = new WebSocket(
+"wss://urdizxw925.execute-api.us-east-1.amazonaws.com/production"
+);
+socket.onopen = () => {
+  console.log("CONNECTED");
+};
+socket.onmessage = (event) => {
+  console.log("MESSAGE RECEIVED:", event.data);
+  const div = document.getElementById("chat");
+  div.innerHTML += `<p>${event.data}</p>`;
+};
+socket.onerror = (err) => {
+  console.log("ERROR:", err);
+};
+socket.onclose = () => {
+  console.log("CLOSED");
+};
+function sendMessage() {
+  const msg =
+    document.getElementById("msg").value;
+  socket.send(
+    JSON.stringify({
+      action: "sendMessage",
+      message: msg
+    })
+  );
+  document.getElementById("msg").value = "";
+}
+</script>
+</body>
+</html>
